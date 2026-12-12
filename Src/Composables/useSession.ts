@@ -1,5 +1,5 @@
 import { onUnmounted, ref, watch, type Ref } from 'vue'
-import type { RequestApi, ErrorHandler, Notice, Translate } from './types'
+import type { ApiError, RequestApi, ErrorHandler, Notice, Translate } from './types'
 import { classifyLoginResponse, connectEstablishedSession } from './sessionFlow.ts'
 import { useApi, type ApiClient } from './useApi'
 import { sessionStorageKey } from './apiEndpoint'
@@ -216,7 +216,11 @@ export function useSession(options: {
     clearInterval(refreshTimer)
     if (connected) {
       refreshTimer = setInterval(() => {
-        void options.loadProfiles().catch(options.showError)
+        void options.loadProfiles().catch((error: ApiError) => {
+          if (error?.refreshTarget === 'refresh.nodes') {
+            options.showNotice(t('refresh.poll'), 'warning')
+          } else options.showError(error)
+        })
       }, 8000)
     } else {
       options.closeEvents()

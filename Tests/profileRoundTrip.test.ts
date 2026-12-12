@@ -488,7 +488,7 @@ function canonicalCode(value: unknown, codes: string[]) {
   return codes.find((code) => code.toLowerCase() === text(value).toLowerCase()) || value
 }
 
-function createProfiles(harness: ReturnType<typeof createSourceHarness>, api: ReturnType<typeof createApi>) {
+function createProfiles(harness: ReturnType<typeof createSourceHarness>, api: ReturnType<typeof createApi>, overrides = {}) {
   const { useProfiles } = harness.loadSource('Src/Composables/useProfiles.ts')
   return useProfiles({
     t: (key: string) => key,
@@ -509,6 +509,7 @@ function createProfiles(harness: ReturnType<typeof createSourceHarness>, api: Re
     busy: harness.vue.ref(false),
     operations: harness.vue.ref([]),
     contextMenu: harness.vue.ref(null),
+    ...overrides,
   })
 }
 
@@ -637,4 +638,22 @@ test('policy group strategy is always submitted as a numeric EMultipleLoad', asy
   } finally {
     await harness.dispose()
   }
+})
+
+test('a lost refresh response after saving identifies the read without resubmitting the node', async () => {
+  const harness = createSourceHarness()
+  try {
+    const fixture = cleanFixture(fixtures[0])
+    const api = createApi(fixture)
+    const notices: string[] = []
+    const profiles = createProfiles(harness, api, {
+      t: (key: string, values?: { target: string }) => values ? `${key}:${values.target}` : key,
+      showNotice: (message: string) => notices.push(message),
+      loadStatus: async () => { throw Object.assign(new Error('network'), { refreshTarget: 'refresh.operations' }) },
+    })
+    await profiles.openEditProfile({ indexId: fixture.indexId })
+    await profiles.profileModalActions.saveProfile()
+    assert.equal(api.savedBodies.length, 1)
+    assert.deepEqual(notices, ['saved', 'refresh.afterSave:refresh.operations'])
+  } finally { await harness.dispose() }
 })

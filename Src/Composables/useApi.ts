@@ -1,6 +1,14 @@
 import type { ApiError, ApiInit, Dict } from './types'
 import { resolveApiUrl, localNetworkFetchOptions, networkFailureKey } from './apiEndpoint'
 
+// Only fixed labels may reach diagnostics. Never include a query, ID, URL or token.
+const refreshTargets = new Map([
+  ['/api/profile-groups', 'refresh.groups'],
+  ['/api/profiles', 'refresh.nodes'],
+  ['/api/status', 'refresh.status'],
+  ['/api/operations', 'refresh.operations'],
+])
+
 export function useApi(options: {
   getToken: () => string
   onUnauthorized: () => void
@@ -71,7 +79,13 @@ export function useApi(options: {
         }
         throw new DOMException('The Backend changed.', 'AbortError')
       }
-      if (error instanceof TypeError) throw new Error(options.translateKey(networkFailureKey(base)))
+      if (error instanceof TypeError) {
+        const failure = new Error(options.translateKey(networkFailureKey(base))) as ApiError
+        if ((init.method || 'GET').toUpperCase() === 'GET') {
+          failure.refreshTarget = refreshTargets.get(path.split('?')[0])
+        }
+        throw failure
+      }
       throw error
     } finally {
       pendingRequests.delete(controller)

@@ -608,7 +608,13 @@ export function useProfiles(options: ApiServices & {
       })
       if (session === editorSession) showProfileForm.value = false
       options.showNotice(options.operationMessage(result, 'profiles.saved'))
-      await Promise.all([loadGroups(), loadProfiles(), options.loadStatus()])
+      try {
+        await Promise.all([loadGroups(), loadProfiles(), options.loadStatus()])
+      } catch (error) {
+        const target = (error as ApiError)?.refreshTarget
+        if (!target) throw error
+        options.showNotice(t('refresh.afterSave', { target: t(target) }), 'warning')
+      }
     } catch (error) {
       if (error instanceof SyntaxError) profileModalError.value = t('common.invalidJson')
       else options.showError(error)
