@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useGridView } from '../UI/useViewMode'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageFeedback from '../Components/Material/PageFeedback.vue'
@@ -9,7 +8,6 @@ import { useNovaApp } from '../App/context'
 import { useDraftState } from '../UI/useDraftState'
 
 const { t } = useI18n()
-const grid = useGridView('templates')
 const app = useNovaApp()
 const state = app.templates.templatesPageState
 const activeCore = ref('')
@@ -41,12 +39,12 @@ function label(template: Record<string, any>) {
   <section class="page templates-page">
     <PageFeedback scope="templates" />
 
-    <nav v-if="state.templates.length" :class="grid ? 'tile-grid choice-grid' : 'tabs template-tabs'" :aria-label="t('templates.title')">
+    <nav v-if="state.templates.length" class="tabs template-tabs" :aria-label="t('templates.title')">
       <button
         v-for="template in state.templates"
         :key="String(template.coreType)"
         type="button"
-        :class="grid ? 'view-tile choice-tile' : 'tab'"
+        class="tab"
         :aria-selected="resolvedCore === coreKey(template.coreType)"
         @click="activeCore = coreKey(template.coreType)"
       >

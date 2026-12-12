@@ -5,9 +5,6 @@ import AppDialog from './AppDialog.vue'
 import UiSegmented, { type SegmentedOption } from './UiSegmented.vue'
 import { useNovaApp } from '../../App/context'
 
-import UiCheckbox from './UiCheckbox.vue'
-import { layout, layoutPages, setLayout, toggleGrid } from '../../UI/useViewMode'
-
 const { t } = useI18n()
 const version = __NOVA_VERSION__
 const app = useNovaApp()
@@ -65,25 +62,6 @@ function close() {
         />
       </section>
 
-      <section class="appearance-section" aria-labelledby="appearance-layout">
-        <div class="appearance-copy">
-          <strong id="appearance-layout">{{ t('layout.title') }}</strong>
-          <small>{{ t('layout.hint') }}</small>
-        </div>
-        <UiSegmented
-          :model-value="layout.mode"
-          :options="['list', 'grid', 'custom'].map(id => ({ id, label: t(`layout.${id}`) }))"
-          :aria-label="t('layout.title')"
-          @update:model-value="setLayout"
-        />
-        <div v-if="layout.mode === 'custom'" class="layout-pages">
-          <label v-for="page in layoutPages" :key="page" class="check">
-            <UiCheckbox :model-value="layout.pages.includes(page)" @change="toggleGrid(page)" />
-            {{ t(`nav.${page}`) }} · {{ t('layout.grid') }}
-          </label>
-        </div>
-      </section>
-
       <section class="palette-strip" aria-hidden="true">
         <span class="palette-dot palette-primary" />
         <span class="palette-dot palette-secondary" />
@@ -100,12 +78,6 @@ function close() {
 </template>
 
 <style scoped>
-.layout-pages {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: var(--nova-space-2);
-}
-
 .appearance-body {
   display: grid;
   gap: var(--nova-space-5);

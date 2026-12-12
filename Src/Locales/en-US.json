@@ -7,13 +7,6 @@
     "afterSave": "Node saved, but refreshing {target} failed. Reload the page instead of saving again.",
     "poll": "Automatic node list refresh failed. Nova will retry shortly."
   },
-  "layout": {
-    "title": "View layout",
-    "list": "List",
-    "grid": "Grid",
-    "custom": "Custom",
-    "hint": "In grid view, select a node with a single click."
-  },
   "polish": {
     "skipContent": "Skip to content",
     "discardChanges": "Discard unsaved changes and continue?",

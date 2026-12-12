@@ -57,7 +57,7 @@ test('Core DNS editor keeps grouped desktop fields and a mobile single-column fi
   assert.match(profile, /\.dns-code\s*\{\s*min-height:\s*180px;?\s*\}/)
   assert.match(page, /dns-tabs/)
   assert.doesNotMatch(page, /class="page-head/)
-  assert.match(page, /:class="grid \? 'tile-grid choice-grid' : 'tabs dns-tabs'"/)
+  assert.match(page, /class="tabs dns-tabs"/)
 })
 
 test('shared form grids align checkbox and button rows with the neighboring controls', async () => {

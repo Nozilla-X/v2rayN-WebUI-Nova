@@ -7,13 +7,6 @@
     "afterSave": "節點已儲存，但{target}更新失敗。請重新整理頁面，無需重複儲存。",
     "poll": "節點清單自動更新失敗，稍後將自動重試。"
   },
-  "layout": {
-    "title": "檢視方式",
-    "list": "清單",
-    "grid": "方塊",
-    "custom": "自訂",
-    "hint": "使用方塊檢視時，點一下節點即可切換。"
-  },
   "polish": {
     "skipContent": "跳至主要內容",
     "discardChanges": "捨棄未儲存的修改並繼續？",

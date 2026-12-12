@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useGridView } from '../UI/useViewMode'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageFeedback from '../Components/Material/PageFeedback.vue'
@@ -11,7 +10,6 @@ import { useDraftState } from '../UI/useDraftState'
 import type { Dict } from '../Composables/types'
 
 const { t } = useI18n()
-const grid = useGridView('dns')
 const app = useNovaApp()
 const state = app.dns.dnsPageState
 const actions = app.dns.dnsPageActions
@@ -70,12 +68,12 @@ async function importDefault(profile: Dict) {
   <section class="page dns-page">
     <PageFeedback scope="dns" />
 
-    <nav :class="grid ? 'tile-grid choice-grid' : 'tabs dns-tabs'" :aria-label="t('dns.title')">
+    <nav class="tabs dns-tabs" :aria-label="t('dns.title')">
       <button
         v-for="tab in tabs"
         :key="tab.id"
         type="button"
-        :class="grid ? 'view-tile choice-tile' : 'tab'"
+        class="tab"
         :aria-selected="activeTab === tab.id"
         @click="activeTab = tab.id"
       >

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useGridView } from '../../UI/useViewMode'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ActionMenu, { type ActionMenuItem } from '../../Components/Material/ActionMenu.vue'
@@ -8,7 +7,6 @@ import { useNovaApp } from '../../App/context'
 import { usePageRequests } from '../../UI/useUiRequests'
 
 const { t } = useI18n()
-const grid = useGridView('nodes')
 const app = useNovaApp()
 const state = app.nodes.nodesPageState
 const actions = app.nodes.nodesPageActions
@@ -117,7 +115,6 @@ function locateCurrent() {
         </button>
         <button
           type="button"
-          v-if="!grid"
           class="icon-btn desktop-only"
           :aria-label="t('nodes.columnSettings')"
           :title="t('nodes.columnSettings')"

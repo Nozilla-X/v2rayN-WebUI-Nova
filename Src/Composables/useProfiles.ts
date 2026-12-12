@@ -133,12 +133,9 @@ export function useProfiles(options: ApiServices & {
     }
   }
 
-  let groupRequest = 0
   async function changeGroup(groupId: string) {
-    const request = ++groupRequest
     try {
       await options.request('/api/profile-groups/current', { method: 'PUT', body: { subscriptionId: groupId || null } })
-      if (request !== groupRequest) return false
       const switching = selectedGroup.value !== groupId
       selectedGroup.value = groupId
       selectedIds.value = []
@@ -146,10 +143,8 @@ export function useProfiles(options: ApiServices & {
       focusedProfileId.value = ''
       await loadProfiles()
       // A newer switch may have taken over while this response was in flight.
-      if (request !== groupRequest || selectedGroup.value !== groupId) return false
-      if (switching) groupSwitchRevision.value += 1
-      return true
-    } catch (error) { options.showError(error); return false }
+      if (switching && selectedGroup.value === groupId) groupSwitchRevision.value += 1
+    } catch (error) { options.showError(error) }
   }
 
   async function selectProfile(profile: Dict) {
@@ -716,7 +711,6 @@ export function useProfiles(options: ApiServices & {
   }
 
   function reset() {
-    groupRequest += 1
     liveTestResults.clear()
     testResultRevision = 0
     editorSession += 1
