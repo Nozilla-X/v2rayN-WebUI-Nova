@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { useGridView } from '../UI/useViewMode'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import NodesToolbar from '../Features/Nodes/NodesToolbar.vue'
+import NodesGrid from '../Features/Nodes/NodesGrid.vue'
 import NodesTable from '../Features/Nodes/NodesTable.vue'
 import NodesMobileList from '../Features/Nodes/NodesMobileList.vue'
 import PageFeedback from '../Components/Material/PageFeedback.vue'
@@ -13,6 +15,7 @@ import { createColumnVisibility } from '../UI/columnPreferences'
 import { NODE_COLUMNS, NODE_COLUMN_STORAGE_KEY } from '../Features/Nodes/nodeColumns'
 
 const { t } = useI18n()
+const grid = useGridView('nodes')
 const app = useNovaApp()
 const state = app.nodes.nodesPageState
 const actions = app.nodes.nodesPageActions
@@ -102,21 +105,24 @@ function bulkAction(id: string) {
       </template>
     </NodesToolbar>
 
-    <div class="desktop-only">
-      <div class="nodes-group-view" :class="{ 'is-group-entering': groupSwitching }">
-        <NodesTable :visible-columns="nodeVisibleColumns" />
+    <NodesGrid v-if="grid && state.filteredProfiles.length" />
+    <template v-else>
+      <div class="desktop-only">
+        <div class="nodes-group-view" :class="{ 'is-group-entering': groupSwitching }">
+          <NodesTable :visible-columns="nodeVisibleColumns" />
+        </div>
       </div>
-    </div>
-    <div class="mobile-only">
-      <div class="nodes-group-view" :class="{ 'is-group-entering': groupSwitching }">
-        <NodesMobileList />
+      <div class="mobile-only">
+        <div class="nodes-group-view" :class="{ 'is-group-entering': groupSwitching }">
+          <NodesMobileList />
+        </div>
       </div>
-    </div>
 
-    <div class="table-footer desktop-only">
-      <span>{{ t('nodes.regexHint') }}</span>
-      <span>{{ t('polish.nodeKeyboard') }}</span>
-    </div>
+      <div class="table-footer desktop-only">
+        <span>{{ t('nodes.regexHint') }}</span>
+        <span>{{ t('polish.nodeKeyboard') }}</span>
+      </div>
+    </template>
 
     <div v-if="isMobile && selected" class="mobile-bulk-bar">
       <div class="row">

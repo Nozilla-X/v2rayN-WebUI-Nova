@@ -121,6 +121,12 @@ function choosePageAction(id: string) {
   min-height: var(--nova-control-height-comfortable);
 }
 
+@media (min-width: 1101px) {
+  .routing-workspace:has(.route-grid) {
+    grid-template-columns: minmax(360px, 1fr) minmax(0, 2fr);
+  }
+}
+
 @media (max-width: 1100px) {
   .routing-workspace {
     grid-template-columns: minmax(0, 1fr);

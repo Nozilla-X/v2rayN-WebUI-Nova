@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useGridView } from '../../UI/useViewMode'
 import UiButton from '../../Components/Material/UiButton.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -9,6 +10,7 @@ import { useNovaApp } from '../../App/context'
 
 const props = defineProps<{ allowDiscard: (message: string) => Promise<boolean> }>()
 const { t } = useI18n()
+const grid = useGridView('routing')
 const app = useNovaApp()
 const state = app.routing.routingPageState
 const actions = app.routing.routingPageActions
@@ -67,7 +69,7 @@ function chooseRoute(route: Record<string, any>, id: string) {
       </div>
     </header>
 
-    <div class="route-list mobile-card-list">
+    <div class="route-list mobile-card-list" :class="{ 'route-grid': grid }">
       <article
         v-for="route in state.routes"
         :key="route.id"
@@ -177,6 +179,19 @@ function chooseRoute(route: Record<string, any>, id: string) {
     max-height: none;
   }
 }
+
+.route-list.route-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: var(--nova-space-2);
+}
+.route-grid .route-item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: var(--nova-space-3);
+  border-radius: var(--nova-card-radius);
+  border-color: var(--nova-color-divider);
+}
+.route-grid .route-pick { grid-area: 1 / 1 / 2 / -1; align-self: stretch; }
+.route-grid .empty-state { grid-column: 1 / -1; }
 
 .route-item {
   display: grid;

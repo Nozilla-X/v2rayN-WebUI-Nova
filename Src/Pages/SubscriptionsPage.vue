@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useGridView } from '../UI/useViewMode'
 import UiButton from '../Components/Material/UiButton.vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -17,6 +18,7 @@ import { useTableDragSort } from '../UI/tableDragSort'
 import { SUBSCRIPTION_COLUMNS, SUBSCRIPTION_COLUMN_STORAGE_KEY } from '../Features/Subscriptions/subscriptionColumns'
 
 const { t } = useI18n()
+const grid = useGridView('subscriptions')
 const app = useNovaApp()
 const state = app.subscriptions.subscriptionsPageState
 const actions = app.subscriptions.subscriptionsPageActions
@@ -88,6 +90,16 @@ const groupCounts = computed(() => {
   return counts
 })
 
+const openingGroup = ref(false)
+async function openGroup(id: string) {
+  if (openingGroup.value) return
+  openingGroup.value = true
+  try {
+    const loaded = await app.profiles.nodesPageActions.changeGroup(id)
+    if (loaded && app.route.currentPage.value === 'subscriptions') await app.actions.navigate('nodes')
+  } finally { openingGroup.value = false }
+}
+
 function isCurrent(item: Dict) { return state.selectedGroup === item.id }
 function isUpdating(item: Dict) {
   const id = String(item.id ?? '')
@@ -138,6 +150,7 @@ function toggleUseProxy() { state.subscriptionUseProxy = !state.subscriptionUseP
       <div class="page-actions">
         <button
           type="button"
+          v-if="!grid"
           class="icon-btn desktop-only"
           :aria-label="t('subscriptions.columnSettings')"
           :title="t('subscriptions.columnSettings')"
@@ -168,6 +181,30 @@ function toggleUseProxy() { state.subscriptionUseProxy = !state.subscriptionUseP
       </UiButton>
     </div>
 
+    <div v-else-if="grid" class="tile-grid subscription-grid">
+      <article v-for="item in rows" :key="item.id" class="view-tile" :class="{ 'is-current': isCurrent(item) }">
+        <button type="button" class="tile-pick" :disabled="openingGroup" :title="item.remarks" @click="openGroup(item.id)">
+          <strong class="truncate">{{ item.remarks || '—' }}</strong>
+          <span class="tile-meta">
+            <span v-if="isCurrent(item)" class="badge badge-primary">{{ t('common.currentGroup') }}</span>
+            <span v-if="profileCount(item) !== null">{{ nodeCountText(item) }}</span>
+            <span>{{ item.enabled ? t('common.enabled') : t('common.disabled') }}</span>
+          </span>
+          <small class="truncate">{{ isUpdating(item) ? progressText(item) || t('polish.updating') : updatedText(item) }}</small>
+        </button>
+        <div class="tile-tools">
+          <UiButton type="button" class="btn btn-tonal btn-small desktop-only" :disabled="isUpdating(item)" icon="refresh" @click="actions.updateSubscription(item.id)">
+            {{ t(actions.subscriptionUpdateMessageKey(item.id, state.subscriptionUseProxy)) }}
+          </UiButton>
+          <button type="button" class="icon-btn mobile-only" :disabled="isUpdating(item)"
+            :aria-label="t(actions.subscriptionUpdateMessageKey(item.id, state.subscriptionUseProxy))"
+            @click="actions.updateSubscription(item.id)">
+            <UiIcon name="refresh" />
+          </button>
+          <ActionMenu :items="rowMenu(item)" :label="t('nodes.actions')" @select="chooseRowAction(item, $event)" />
+        </div>
+      </article>
+    </div>
     <div v-else ref="tableShell" v-scroll-shadow class="desktop-only table-shell subscriptions-table-shell sticky-actions" tabindex="0" :aria-label="t('subscriptions.title')">
       <table class="data-table subscription-table" :style="{ minWidth: `${subscriptionMinWidth}px` }">
         <caption class="visually-hidden">{{ t('subscriptions.title') }}</caption>
@@ -255,7 +292,7 @@ function toggleUseProxy() { state.subscriptionUseProxy = !state.subscriptionUseP
       </table>
     </div>
 
-    <div v-if="rows.length" class="mobile-only mobile-card-list subscriptions-mobile-list">
+    <div v-if="rows.length && !grid" class="mobile-only mobile-card-list subscriptions-mobile-list">
       <article v-for="item in rows" :key="item.id" class="mobile-card subscription-card" :class="{ 'is-current': isCurrent(item) }">
         <div class="mobile-card-head">
           <div class="mobile-card-title">

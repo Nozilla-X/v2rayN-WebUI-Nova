@@ -7,6 +7,13 @@
     "afterSave": "节点已保存，但{target}刷新失败。请刷新页面，无需重复保存。",
     "poll": "节点列表自动刷新失败，稍后将自动重试。"
   },
+  "layout": {
+    "title": "视图布局",
+    "list": "列表",
+    "grid": "方块",
+    "custom": "自定义",
+    "hint": "使用方块视图时，单击节点即可切换。"
+  },
   "polish": {
     "skipContent": "跳转到主要内容",
     "discardChanges": "放弃未保存的修改并继续？",
