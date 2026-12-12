@@ -1,3 +1,21 @@
+// Reuse a read only if it began after the event or polling cutoff. Explicit
+// reloads (including the one after saving) always supersede previous reads.
+export function createRefreshWindow() {
+  let latest: { key: string; started: number; task: Promise<void> } | undefined
+  function run(key: string, since: number | undefined, read: (current: () => boolean) => Promise<void>) {
+    if (since !== undefined && latest?.key === key && latest.started >= since) return latest.task
+    const entry = { key, started: performance.now(), task: Promise.resolve() }
+    latest = entry
+    entry.task = read(() => latest === entry).catch(error => {
+      if (latest !== entry) return
+      latest = undefined
+      throw error
+    })
+    return entry.task
+  }
+  return { run, clear() { latest = undefined } }
+}
+
 export function createEventRefresh(refresh: () => Promise<void>, delayMs = 500): { request: () => void; clear: () => void } {
   let timer: ReturnType<typeof setTimeout> | undefined
   let pending = false

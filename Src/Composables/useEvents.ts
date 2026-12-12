@@ -22,9 +22,9 @@ export function useEvents(options: {
   showNotice: Notice
   matchesLogFilter: (entry: Dict) => boolean
   noteLiveLogBatch?: () => void
-  loadGroups: () => Promise<void>
-  loadProfiles: () => Promise<void>
-  loadSubscriptions: () => Promise<void>
+  loadGroups: (managedRefresh?: boolean, since?: number) => Promise<void>
+  loadProfiles: (managedRefresh?: boolean, since?: number) => Promise<void>
+  loadSubscriptions: (managedRefresh?: boolean) => Promise<void>
   loadStatus: () => Promise<void>
   loadRouting: () => Promise<void>
   loadOperations: () => Promise<void>
@@ -47,10 +47,12 @@ export function useEvents(options: {
   let minimumLogGeneration = 0
   let geoUpdateActive = false
   const operationsRefresh = createEventRefresh(options.loadOperations)
+  let profilesChangedAt = 0
   const profileDataRefresh = createEventRefresh(async () => {
-    await options.loadGroups()
-    await options.loadProfiles()
-    await options.loadSubscriptions()
+    const since = profilesChangedAt
+    await options.loadGroups(true, since)
+    await options.loadProfiles(true, since)
+    await options.loadSubscriptions(true)
   })
   const updatePhases = new Map<string, string>()
   const pendingUpdateProgress = new Map<string, Dict>()
@@ -250,6 +252,7 @@ export function useEvents(options: {
         if (eventName === 'profiles-changed' || eventName === 'subscription-progress') {
           if (eventName === 'subscription-progress') options.onSubscriptionProgress?.(JSON.parse((event as MessageEvent).data))
           operationsRefresh.request()
+          profilesChangedAt = performance.now()
           profileDataRefresh.request()
         }
         if (eventName === 'settings-changed' || eventName === 'core-state') {

@@ -19,7 +19,7 @@ export function useSession(options: {
   refreshData: () => Promise<void>
   loadConnectedData: () => Promise<void>
   resetSessionData: () => void
-  loadProfiles: () => Promise<void>
+  loadProfiles: (managedRefresh?: boolean, since?: number) => Promise<void>
 }) {
   const t = options.t
   const managementKeyDraft = ref('')
@@ -215,13 +215,22 @@ export function useSession(options: {
   watch(options.authenticated, (connected) => {
     clearInterval(refreshTimer)
     if (connected) {
-      refreshTimer = setInterval(() => {
-        void options.loadProfiles().catch((error: ApiError) => {
-          if (error?.refreshTarget === 'refresh.nodes') {
-            options.showNotice(t('refresh.poll'), 'warning')
+      const intervalMs = 8000
+      let polling = false
+      let failures = 0
+      refreshTimer = setInterval(async () => {
+        if (polling) return
+        polling = true
+        try {
+          await options.loadProfiles(true, performance.now() - intervalMs)
+          failures = 0
+        } catch (error) {
+          if ((error as ApiError)?.refreshTarget === 'refresh.nodes') {
+            // One warning per outage, only after two consecutive failed polls.
+            if (++failures === 2) options.showNotice(t('refresh.poll'), 'warning')
           } else options.showError(error)
-        })
-      }, 8000)
+        } finally { polling = false }
+      }, intervalMs)
     } else {
       options.closeEvents()
     }

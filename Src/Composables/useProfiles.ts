@@ -1,3 +1,4 @@
+import { createRefreshWindow } from './eventRefresh.ts'
 import { computed, reactive, ref, type Ref } from 'vue'
 import type { ApiError, ApiServices, Dict, ErrorHandler, Notice, Translate } from './types'
 import { canonicalNetwork } from '../profileEditorOptions'
@@ -58,7 +59,8 @@ export function useProfiles(options: ApiServices & {
   const editingProfileId = ref('')
   const profileModalError = ref('')
   let editorSession = 0
-  let profilesLoadSequence = 0
+  const profileReads = createRefreshWindow()
+  const groupReads = createRefreshWindow()
   let testResultRevision = 0
   const testResultFields = ['delay', 'speed', 'ipInfo'] as const
   const liveTestResults = new Map<string, Partial<Record<typeof testResultFields[number], { revision: number; value: unknown }>>>()
@@ -91,21 +93,30 @@ export function useProfiles(options: ApiServices & {
     return `${path}?${params}`
   }
 
-  async function loadGroups() {
-    groups.value = await options.data('/api/profile-groups') || []
-    if (!groups.value.some((group) => group.id === selectedGroup.value)) {
-      selectedGroup.value = groups.value.find((group) => group.isCurrent)?.id || ''
-    }
+  function loadGroups(managedRefresh = false, since?: number) {
+    return groupReads.run('groups', since, async current => {
+      const rows = await options.data('/api/profile-groups', { managedRefresh }) || []
+      if (!current()) return
+      groups.value = rows
+      if (!groups.value.some((group) => group.id === selectedGroup.value)) {
+        selectedGroup.value = groups.value.find((group) => group.isCurrent)?.id || ''
+      }
+    })
   }
 
-  async function loadProfiles() {
-    const sequence = ++profilesLoadSequence
-    const resultRevision = testResultRevision
+  function loadProfiles(managedRefresh = false, since?: number) {
     const groupId = selectedGroup.value
     const query = filter.value.trim()
     const path = groupPath('/api/profiles', groupId, { filter: query })
-    const rows = await options.data(path) || []
-    if (sequence !== profilesLoadSequence || groupId !== selectedGroup.value || query !== filter.value.trim()) return
+    return profileReads.run(path, since, async current => {
+      const resultRevision = testResultRevision
+      const rows = await options.data(path, { managedRefresh }) || []
+      if (!current() || groupId !== selectedGroup.value || query !== filter.value.trim()) return
+      applyProfileRows(rows, resultRevision)
+    })
+  }
+
+  function applyProfileRows(rows: Dict[], resultRevision: number) {
     const rowMap = new Map<string, Dict>(rows.map((row: Dict) => [row.indexId, row]))
     for (const [id, fields] of liveTestResults) {
       const row = rowMap.get(id)
@@ -609,7 +620,7 @@ export function useProfiles(options: ApiServices & {
       if (session === editorSession) showProfileForm.value = false
       options.showNotice(options.operationMessage(result, 'profiles.saved'))
       try {
-        await Promise.all([loadGroups(), loadProfiles(), options.loadStatus()])
+        await Promise.all([loadGroups(true), loadProfiles(true), options.loadStatus()])
       } catch (error) {
         const target = (error as ApiError)?.refreshTarget
         if (!target) throw error
@@ -703,7 +714,8 @@ export function useProfiles(options: ApiServices & {
     liveTestResults.clear()
     testResultRevision = 0
     editorSession += 1
-    profilesLoadSequence += 1
+    profileReads.clear()
+    groupReads.clear()
     profiles.value = []
     groups.value = []
     selectedGroup.value = ''
