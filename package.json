@@ -1,11 +1,12 @@
 {
   "name": "v2rayn-webui-nova",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "module",
   "description": "A modern Material Design 3 WebUI for the v2rayN Web API",
   "license": "GPL-3.0-or-later",
   "scripts": {
+    "release:check": "node Scripts/release-notes.ts --check",
     "dev": "vite --host 0.0.0.0",
     "check-locales": "node Scripts/check-locales.ts",
     "check:locales": "node Scripts/check-locales.ts",

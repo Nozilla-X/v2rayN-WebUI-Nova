@@ -2,8 +2,12 @@
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-12
+
 ### Added
 
+- Support for pre-resolver, MASQUE/WARP and XDRIVE settings.
+- SHA-256 checksums for release archives and manual publication from GitHub Actions.
 - Pointer-driven node and subscription row reordering with a lifted ghost row, dashed drop
   placeholder, FLIP shift animation for the remaining rows, edge auto-scroll and Escape cancel.
 - Configurable node and subscription table columns, persisted per table in local storage.
@@ -11,12 +15,16 @@
 
 ### Changed
 
+- The More page and Appearance dialog now display the build version. CI previews and GitHub
+  Pages include the short commit ID.
 - The node toolbar test menu now only keeps actions the shared row context menu does not offer,
   and the row-reorder submenu was removed from that menu.
 - The subscription page no longer shows the redundant "update selected" button.
 
 ### Fixed
 
+- First login no longer reports misleading network errors.
+- Release uploads verify that the tag points to the commit used for the build.
 - Profile group requests now send an explicit empty `subscriptionId` for the all-group chip, so
   the visible rows always match the focused group after signing out and back in.
 - Hiding table columns no longer leaves gaps in row dividers when the remaining cells stretch.

@@ -36,6 +36,20 @@ test('release version must match all project version metadata', () => {
 
 test('both new and existing releases attach the license alongside the static WebUI archive', async () => {
   const workflow = await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8')
-  assert.match(workflow, /gh release upload "\$RELEASE_TAG" v2rayN-WebUI-Nova\.zip LICENSE --clobber/)
-  assert.match(workflow, /gh release create "\$RELEASE_TAG" v2rayN-WebUI-Nova\.zip LICENSE/)
+  assert.match(workflow, /gh release upload "\$RELEASE_TAG" v2rayN-WebUI-Nova\.zip LICENSE v2rayN-WebUI-Nova\.zip\.sha256 --clobber/)
+  assert.match(workflow, /gh release create "\$RELEASE_TAG" v2rayN-WebUI-Nova\.zip LICENSE v2rayN-WebUI-Nova\.zip\.sha256/)
+})
+
+test('publication verifies the archive and tag before uploading', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8')
+  assert.match(workflow, /sha256sum --check .*\.sha256[\s\S]+FETCH_HEAD\^\{commit\}[\s\S]+gh release upload/)
+  assert.match(workflow, /gh release create[\s\S]+--verify-tag/)
+})
+
+test('the project version has matching lockfile metadata and release notes', async () => {
+  const read = (file: string) => readFile(new URL(`../${file}`, import.meta.url), 'utf8')
+  const pkg = JSON.parse(await read('package.json'))
+  const tag = `v${pkg.version}`
+  verifyReleaseVersions(tag, pkg, JSON.parse(await read('package-lock.json')))
+  assert.ok(extractReleaseNotes(await read('CHANGELOG.md'), tag).trim())
 })

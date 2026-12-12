@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          NOVA_BUILD_SHA: ${{ github.sha }}
       - name: Verify standalone deployment
         run: |
           test -s dist/index.html

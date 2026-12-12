@@ -13,7 +13,7 @@ const { backend, runtime, state, actions } = app
 const endpoint = computed(() => backend.base.value || t('more.sameOrigin'))
 const coreState = computed(() => String(runtime.status.value?.runtimeState || (runtime.status.value?.coreRunning ? 'running' : 'stopped')))
 const coreRunning = computed(() => Boolean(runtime.status.value?.coreRunning))
-const version = '2.0.0'
+const version = __NOVA_VERSION__
 
 function go(page: AppPage) {
   void actions.navigate(page)

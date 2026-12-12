@@ -6,6 +6,7 @@ import UiSegmented, { type SegmentedOption } from './UiSegmented.vue'
 import { useNovaApp } from '../../App/context'
 
 const { t } = useI18n()
+const version = __NOVA_VERSION__
 const app = useNovaApp()
 const { theme, locale, state, actions } = app
 
@@ -71,7 +72,7 @@ function close() {
         <span class="palette-caption">Material You</span>
       </section>
 
-      <p class="appearance-about">v2rayN Nova 2.0.0 · Material Design 3 · GPL-3.0-or-later</p>
+      <p class="appearance-about">v2rayN Nova {{ version }} · Material Design 3 · GPL-3.0-or-later</p>
     </div>
   </AppDialog>
 </template>

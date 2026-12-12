@@ -1,8 +1,13 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { version } from './package.json'
+
+const revision = process.env.NOVA_BUILD_SHA
+const buildVersion = revision ? `${version}-dev.${revision.slice(0, 8)}` : version
 
 export default defineConfig({
   base: './',
+  define: { __NOVA_VERSION__: JSON.stringify(buildVersion) },
   publicDir: 'Public',
   plugins: [vue()],
   server: {

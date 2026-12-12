@@ -219,9 +219,25 @@ backend. The screenshot harness writes locale/size variants under `Doc/screensho
 
 ## Releases
 
-Stable `vX.Y.Z` tags publish the deployable `v2rayN-WebUI-Nova.zip` with the license attached.
-Update `package.json`, the lockfile and [`CHANGELOG.md`](CHANGELOG.md) before tagging. CI builds,
-tests and checks the release artifact; Pages deployment runs from `main`.
+`package.json` supplies the UI version at build time. Local builds and stable releases show
+`X.Y.Z`. Branch CI, pull requests and GitHub Pages show `X.Y.Z-dev.<short SHA>`.
+
+1. Run `npm version patch --no-git-tag-version` (or use `minor` or `major`) to update both
+   manifests. Move the relevant `Unreleased` notes into a new `## [X.Y.Z] - YYYY-MM-DD`
+   section in [CHANGELOG.md](CHANGELOG.md).
+2. Run `npm run release:check`, `npm test` and `npm run build`. Commit and merge the version,
+   lockfile and changelog together.
+3. Push a stable `vX.Y.Z` tag on that commit, or run **Actions → WebUI CI → Run workflow**
+   on `main` with `release_tag` set to `vX.Y.Z`. A blank input only verifies the build.
+   Manual publication creates a missing tag at the selected commit. An existing tag must
+   resolve to the verified commit. Publishing a stable GitHub Release also triggers attachment.
+
+CI checks the archive layout and uploads `v2rayN-WebUI-Nova.zip` and its SHA-256 checksum.
+The release job verifies the checksum and tag, attaches both files and `LICENSE`, and uses the
+matching changelog section as release notes. The job uses the repository `GITHUB_TOKEN` with
+`contents: write`. Repository rules must allow tag creation for manual publication.
+To verify the downloaded archive, run `sha256sum -c v2rayN-WebUI-Nova.zip.sha256` next to it.
+GitHub Pages deploys separately from `main`.
 
 ## License
 

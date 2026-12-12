@@ -42,15 +42,17 @@ export function extractReleaseNotes(changelog: string, tag: string): string {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const [tag, output] = process.argv.slice(2)
-    if (!tag || !output) throw new Error('Usage: node Scripts/release-notes.ts <vX.Y.Z> <output.md>')
+    const [input, output] = process.argv.slice(2)
     const [pkg, lock, changelog] = await Promise.all([
       readFile(new URL('../package.json', import.meta.url), 'utf8').then((text) => JSON.parse(text) as PackageManifest),
       readFile(new URL('../package-lock.json', import.meta.url), 'utf8').then((text) => JSON.parse(text) as LockManifest),
       readFile(new URL('../CHANGELOG.md', import.meta.url), 'utf8'),
     ])
+    const tag = input === '--check' ? `v${pkg.version}` : input
+    if (!tag || (!output && input !== '--check')) throw new Error('Usage: node Scripts/release-notes.ts --check | <vX.Y.Z> <output.md>')
     verifyReleaseVersions(tag, pkg, lock)
-    await writeFile(resolve(output), extractReleaseNotes(changelog, tag))
+    const notes = extractReleaseNotes(changelog, tag)
+    if (output) await writeFile(resolve(output), notes)
     console.log(`Release notes for ${tag} read from CHANGELOG.md.`)
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error))
