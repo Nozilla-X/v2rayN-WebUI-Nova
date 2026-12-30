@@ -4,3 +4,4 @@ dist/
 /.playwright-browsers/
 /.screenshots/
 .local/
+AGENTS.md
